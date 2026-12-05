@@ -949,7 +949,7 @@ body.transfer-success-open .result-ball {
   let busy = false;
   let reading = null;
   // Dán URL /exec của cùng dự án Apps Script vào cả hai file.
-  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz-23EoUkep5-Eyc07XcuH7PRnb9WblrLrmBiIprkX5qAS_fboWLtV1_JXqgsSuTqVo/exec';
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyUq8ywmK3Y8eWzw_SpIrcU9gtGVmpnCd8FVzyflVtuSMafp7w8fUdGze8a8yn4Q87S/exec';
   let demoKey = '';
   async function api(action, amount) {
     if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(SCRIPT_URL)) {
@@ -981,7 +981,7 @@ body.transfer-success-open .result-ball {
       return result;
     } catch (e) {
       if (e.name === 'AbortError' || e instanceof TypeError || e instanceof SyntaxError) {
-        throw new Error('Không xác nhận được kết nối. Kiểm tra Sheet trước khi gửi lại.');
+        throw new Error('');
       }
       throw e;
     } finally { clearTimeout(timer); }
