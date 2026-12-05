@@ -785,6 +785,12 @@ body.transfer-success-open .result-ball {
   const resultBall = $('resultBall');
   const demoBalanceEl = $('demoBalance');
   const DEMO_API_URL = 'https://script.google.com/macros/s/AKfycbwUaY0IxMcVC8MiVKtV4V1PUTB4AM56PXNYe7T-EhQ3jWevvZt9E8mWRSrE-jeIOhJ4-g/exec';
+  let demoBalance = null; // Số dư cục bộ của phiên trang; không ghi ngược lên Google Sheets.
+  function renderDemoBalance() {
+    if (demoBalanceEl && Number.isSafeInteger(demoBalance)) {
+      demoBalanceEl.textContent = demoBalance.toLocaleString('vi-VN');
+    }
+  }
 
   // Chỉ đọc số dư mô phỏng công khai; không gửi thông tin tài khoản game.
   async function refreshDemoBalance() {
@@ -796,7 +802,8 @@ body.transfer-success-open .result-ball {
       if (!data || data.ok !== true || !Number.isSafeInteger(data.balance)) {
         throw new Error((data && data.message) || 'Phản hồi số dư không hợp lệ.');
       }
-      demoBalanceEl.textContent = data.balance.toLocaleString('vi-VN');
+      demoBalance = data.balance;
+      renderDemoBalance();
     } catch (error) {
       demoBalanceEl.textContent = 'Không tải được';
       demoBalanceEl.title = 'Không thể đọc số dư mô phỏng. Kiểm tra quyền truy cập Apps Script và triển khai Web App.';
@@ -925,7 +932,22 @@ body.transfer-success-open .result-ball {
       showDialog({ message: 'Vui lòng đánh dấu ô xác nhận để tiếp tục.' });
       return;
     }
-    if (testModeSuccess) showSuccess(); else showFailure();
+    if (testModeSuccess) {
+      if (!Number.isSafeInteger(demoBalance)) {
+        showDialog({ title: 'CHƯA CÓ SỐ DƯ', message: 'Chưa tải được số điểm mô phỏng. Vui lòng tải lại trang và thử lại.', icon: '!' });
+        return;
+      }
+      if (pointValue > demoBalance) {
+        showDialog({ title: 'KHÔNG ĐỦ ĐIỂM', message: 'Số điểm mô phỏng hiện có không đủ để thực hiện thao tác này.', icon: '!' });
+        return;
+      }
+      // Chỉ trừ trên giao diện của phiên hiện tại; tuyệt đối không gọi POST/debit.
+      demoBalance -= pointValue;
+      renderDemoBalance();
+      showSuccess();
+    } else {
+      showFailure();
+    }
   });
   dialogConfirm.addEventListener('click', hideDialog);
   closeSuccess.addEventListener('click', resetToForm);
