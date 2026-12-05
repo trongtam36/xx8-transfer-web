@@ -641,7 +641,7 @@ body.transfer-success-open .result-ball {
 
           <label class="field" aria-live="polite">
             <span class="field-icon" aria-hidden="true">◇</span>
-            <span style="font-size:15px">Số điểm mô phỏng hiện có: <strong id="demoBalance">Đang tải...</strong></span>
+            <span style="font-size:15px">Số điểm hiện có: <strong id="demoBalance">Đang tải...</strong></span>
           </label>
 
           <label class="field">
@@ -806,7 +806,7 @@ body.transfer-success-open .result-ball {
       renderDemoBalance();
     } catch (error) {
       demoBalanceEl.textContent = 'Không tải được';
-      demoBalanceEl.title = 'Không thể đọc số dư mô phỏng. Kiểm tra quyền truy cập Apps Script và triển khai Web App.';
+      demoBalanceEl.title = 'Không thể đọc số dư ';
     }
   }
   refreshDemoBalance();
@@ -934,11 +934,11 @@ body.transfer-success-open .result-ball {
     }
     if (testModeSuccess) {
       if (!Number.isSafeInteger(demoBalance)) {
-        showDialog({ title: 'CHƯA CÓ SỐ DƯ', message: 'Chưa tải được số điểm mô phỏng. Vui lòng tải lại trang và thử lại.', icon: '!' });
+        showDialog({ title: 'CHƯA CÓ SỐ DƯ', message: '', icon: '!' });
         return;
       }
       if (pointValue > demoBalance) {
-        showDialog({ title: 'KHÔNG ĐỦ ĐIỂM', message: 'Số điểm mô phỏng hiện có không đủ để thực hiện thao tác này.', icon: '!' });
+        showDialog({ title: 'KHÔNG ĐỦ ĐIỂM', message: '', icon: '!' });
         return;
       }
       // Chỉ trừ trên giao diện của phiên hiện tại; tuyệt đối không gọi POST/debit.
