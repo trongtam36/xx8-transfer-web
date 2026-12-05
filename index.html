@@ -620,6 +620,7 @@ body.transfer-success-open .result-ball {
       <div id="formView" class="view view-active">
         <div class="section-head">
           <h1>XỬ LÝ CHUYỂN ĐIỂM</h1>
+<p class="simulation-banner" style="font-weight:800;color:#a12626;margin-bottom:12px;font-size:14px"><br><span id="demoModeLabel"></span> </p>
         </div>
 
         <form id="transferForm" novalidate>
@@ -639,6 +640,7 @@ body.transfer-success-open .result-ball {
             <input id="targetAccount" name="targetAccount" autocomplete="off" placeholder="Nhập tài khoản đến" />
           </label>
 
+          <div class="field" role="status"><span aria-hidden="true">◇</span><span>Số điểm hiện có: <strong id="demoBalance">—</strong><small id="balanceStatus" style="display:block;color:#667085"></small></span></div>
           <label class="field">
             <span class="sr-only">Số điểm chuyển</span>
             <span class="field-icon" aria-hidden="true">
@@ -665,7 +667,7 @@ body.transfer-success-open .result-ball {
       <div id="successView" class="view" hidden>
         <div class="success-head">
           <div class="success-badge" aria-hidden="true">✓</div>
-          <h1>CHUYỂN THÀNH CÔNG</h1>
+          <h1>CHUYỂN MÔ PHỎNG THÀNH CÔNG</h1>
           <p>Ngày chuyển: <span id="successDate">--</span> <span class="inline-demo-tag">·</span></p>
         </div>
 
@@ -696,7 +698,7 @@ body.transfer-success-open .result-ball {
       <div id="dialogIcon" class="dialog-icon" aria-hidden="true">!</div>
       <h2 id="dialogTitle">Vui lòng kiểm tra lại</h2>
       <p id="dialogMessage">Vui lòng nhập đầy đủ tài khoản nguồn, tài khoản đến và số điểm chuyển.</p>
-      <p id="simulationNotice" class="simulation-notice" hidden></p>
+      <p id="simulationNotice" class="simulation-notice" hidden>MÔ PHỎNG</p>
       <button id="dialogConfirm" class="primary-btn" type="button">ĐÃ HIỂU</button>
     </section>
   </div>
@@ -708,7 +710,7 @@ body.transfer-success-open .result-ball {
       <span class="transfer-success-check" aria-hidden="true">
         <svg viewBox="0 0 32 32"><path d="M8 16.5 13.5 22 24.5 9.5"/></svg>
       </span>
-      <h2 id="transferSuccessTitle">Thông báo thành công</h2>
+      <h2 id="transferSuccessTitle">Mô phỏng thành công</h2>
       <p id="transferSuccessText" class="transfer-success-copy">
         Tài khoản <strong id="modalSourceAccount"></strong> đã chuyển thành công
         <strong id="modalPoints"></strong> điểm cho tài khoản
@@ -716,7 +718,7 @@ body.transfer-success-open .result-ball {
       </p>
       <button id="transferSuccessClose" class="primary-btn transfer-success-close" type="button">ĐÓNG</button>
       <p class="transfer-success-reminder">Vui Lòng Kiểm Tra Tài Khoản</p>
-      <p class="transfer-success-disclaimer"></p>
+      <p class="transfer-success-disclaimer" style="color:#a12626;font-weight:700">Kết quả mô phỏng — không chuyển điểm thật.</p>
     </section>
   </div>
 
@@ -791,6 +793,7 @@ body.transfer-success-open .result-ball {
     resultBall.setAttribute('aria-label', testModeSuccess
       ? 'Quả bóng 5 sao, nhấn để đổi sang 6 sao'
       : 'Quả bóng 6 sao, nhấn để đổi sang 5 sao');
+    $('demoModeLabel').textContent = testModeSuccess ? 'Chế độ thử: thành công.' : 'Chế độ thử: thất bại.';
     resultBall.title = testModeSuccess ? '5 sao · Kết quả thử nghiệm thành công' : '6 sao · Kết quả thử nghiệm thất bại';
   }
 
@@ -865,7 +868,7 @@ body.transfer-success-open .result-ball {
     requestAnimationFrame(() => transferSuccessClose.focus());
   }
   function showFailure() {
-    showDialog({ title: 'THẤT BẠI', message: 'Phát Sinh Giao Dịch Để Nhận CODE', icon: '×', simulation: true });
+    showDialog({ title: 'THẤT BẠI', message: 'Giao dịch mô phỏng thất bại. Không phát sinh giao dịch thật.', icon: '×', simulation: true });
   }
   function resetToForm() {
     transferSuccessBackdrop.hidden = true;
@@ -900,7 +903,19 @@ body.transfer-success-open .result-ball {
       showDialog({ message: 'Vui lòng đánh dấu ô xác nhận để tiếp tục.' });
       return;
     }
-    if (testModeSuccess) showSuccess(); else showFailure();
+    if (testModeSuccess) {
+      if (window.demoBalanceBusy) return;
+      window.demoBalanceBusy = true;
+      const submit = form.querySelector('button[type="submit"]');
+      const fields = [sourceAccount, targetAccount, points, humanCheck, resultBall, submit];
+      fields.forEach(el => el.disabled = true);
+      window.demoBalanceDebit(pointValue).then(() => {
+        showSuccess();
+      }).catch(error => showDialog({title:'Không cập nhật được điểm mô phỏng', message:error.message})).finally(() => {
+        fields.forEach(el => el.disabled = false);
+        window.demoBalanceBusy = false;
+      });
+    } else showFailure();
   });
   dialogConfirm.addEventListener('click', hideDialog);
   closeSuccess.addEventListener('click', resetToForm);
@@ -925,5 +940,78 @@ body.transfer-success-open .result-ball {
 })();
 
   </script>
+<script>
+(() => {
+  'use strict';
+  const output = document.getElementById('demoBalance');
+  const status = document.getElementById('balanceStatus');
+  const format = value => Number(value).toLocaleString('vi-VN');
+  let busy = false;
+  let reading = null;
+  // Dán URL /exec của cùng dự án Apps Script vào cả hai file.
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxEbiCDPp4PYJKEPhN3JTMaOkUnjIsWbiZoQCnBzn_ORvzt17gC4mT-cunViejgyGsi/exec';
+  let demoKey = '';
+  async function api(action, amount) {
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(SCRIPT_URL)) {
+      throw new Error('');
+    }
+    let url = SCRIPT_URL;
+    const opts = {cache:'no-store', redirect:'follow', credentials:'omit'};
+    if (action === 'read') {
+      url += '?action=read&_=' + Date.now();
+    } else {
+      if (!demoKey) demoKey = (window.prompt('Nhập mã quản lý điểm mô phỏng (DEMO_KEY):') || '').trim();
+      if (!demoKey) throw new Error('Đã hủy cập nhật điểm mô phỏng.');
+      opts.method = 'POST';
+      opts.headers = {'Content-Type':'text/plain;charset=UTF-8'};
+      opts.body = JSON.stringify({action, amount, key:demoKey});
+    }
+    const controller = new AbortController();
+    opts.signal = controller.signal;
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(url, opts);
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const result = await response.json();
+      if (!result?.ok) {
+        if (result?.code === 'AUTH') demoKey = '';
+        throw new Error(result?.message || 'Apps Script không xử lý được yêu cầu.');
+      }
+      if (!Number.isSafeInteger(result.balance) || result.balance < 0) throw new Error('Số dư trả về không hợp lệ.');
+      return result;
+    } catch (e) {
+      if (e.name === 'AbortError' || e instanceof TypeError || e instanceof SyntaxError) {
+        throw new Error('Không xác nhận được kết nối. Kiểm tra Sheet trước khi gửi lại.');
+      }
+      throw e;
+    } finally { clearTimeout(timer); }
+  }
+  async function call(action, amount) {
+    const result = await api(action, amount);
+    output.textContent = format(result.balance);
+    status.textContent = '';
+    return result;
+  }
+  async function refresh() {
+    if (busy || reading || document.hidden) return;
+    reading = call('read', null);
+    try { await reading; } catch (e) { status.textContent = e.message; output.textContent = '—'; }
+    finally { reading = null; }
+  }
+  window.demoBalanceDebit = async amount => {
+    if (busy) throw new Error('Đang đồng bộ, vui lòng thử lại.');
+    busy = true;
+    status.textContent = 'Đang cập nhật…';
+    try { if (reading) await reading.catch(() => {}); return await call('debit', amount); }
+    catch (e) { output.textContent = '—'; status.textContent = e.message; throw e; }
+    finally { busy = false; }
+  };
+  refresh();
+  setInterval(refresh, 3000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  window.addEventListener('focus', refresh);
+})();
+
+</script>
 </body>
 </html>
