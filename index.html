@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="vi">
 <head>
@@ -9,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <meta name="xx8-build" content="XX8-SUCCESS-POPUP-20261105" />
+
   <style>
 :root {
   --card: rgba(255, 255, 255, .96);
@@ -84,6 +86,8 @@ button { cursor: pointer; }
 .brand-wrap {
   padding: 21px 30px 14px;
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
   border-bottom: 1px solid var(--border);
 }
@@ -96,6 +100,73 @@ button { cursor: pointer; }
   object-position: center;
   mix-blend-mode: multiply;
 }
+
+/* ===== ĐỒNG HỒ NGÀY GIỜ THỜI GIAN THỰC - BỔ SUNG ===== */
+.live-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 9px;
+  padding: 9px 20px;
+  min-width: 225px;
+  border: 1px solid rgba(223,31,44,.12);
+  border-radius: 13px;
+  background: linear-gradient(135deg, #fffafa 0%, #fff 50%, #fff5f5 100%);
+  box-shadow: 0 4px 14px rgba(223,31,44,.06);
+}
+
+.live-clock-date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #747d8d;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .035em;
+}
+
+.live-clock-date svg {
+  width: 13px;
+  height: 13px;
+  stroke: var(--red);
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.live-clock-time {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--red);
+  font-size: 23px;
+  line-height: 1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .055em;
+}
+
+.live-clock-time .clock-colon {
+  animation: clockBlink 1s steps(2, start) infinite;
+}
+
+.live-clock-label {
+  margin-top: 1px;
+  color: #a0a7b3;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .17em;
+}
+
+@keyframes clockBlink {
+  to { opacity: .35; }
+}
+/* ===== KẾT THÚC ĐỒNG HỒ ===== */
 
 .view { padding: 0 30px 30px; }
 .section-head, .success-head { text-align: center; }
@@ -362,9 +433,6 @@ form { display: grid; gap: 14px; }
   .video-bg { background: #f5f5f5; }
 }
 
-/* ===== Quả bóng trạng thái local =====
-   Luôn là bóng trắng. 6 sao = thất bại, 5 sao = thành công.
-   JavaScript đặt bóng theo tọa độ video để che biểu tượng gốc. */
 .result-ball {
   position: fixed;
   left: 0;
@@ -448,11 +516,9 @@ form { display: grid; gap: 14px; }
   .result-ball { min-width: 72px; min-height: 72px; }
 }
 
-/* Build XX8-SUCCESS-POPUP-20261105 */
 .manual-mark { color:#667085; font-size:10px; font-weight:700; letter-spacing:.06em; }
 .non-transaction-note { margin: 2px 4px 0; font-size: 10px; line-height: 1.35; color: #667085; text-align: center; }
 
-/* Nút luôn được click; hộp thoại không che quả bóng như bản ảnh tham chiếu. */
 .result-ball { z-index: 45 !important; pointer-events: auto !important; visibility: visible; cursor: pointer; }
 .result-ball[hidden] { display: none; }
 .simulation-banner, .simulation-result-note {
@@ -464,10 +530,6 @@ form { display: grid; gap: 14px; }
 .simulation-stamp { font-size: 11px; letter-spacing: .04em; color: #67728a; text-align: center; padding: 0 0 8px; }
 .demo-mark { color: #667085; font-size: 10px; font-weight: 700; letter-spacing: .07em; }
 
-  
-/* Visual reference alignment: preserve the complete working interaction script.
-   The reference uses a compact card; the interactive demo disclaimer remains visible
-   within the checkbox and next to the result timestamp / modal heading. */
 .transfer-card { width: min(100%, 520px); border-radius: 22px; }
 .brand-wrap { padding: 13px 28px 11px; }
 .brand-logo { width: min(100%, 225px); height: 64px; }
@@ -509,13 +571,12 @@ form { gap: 13px; }
   .cf-mark { display: flex; }
   .result-row { padding: 0 14px; }
 }
-/* Keep ball above a dialog overlay as in the reference. */
 .result-ball { z-index: 45 !important; pointer-events: auto !important; }
 @media (min-width: 621px) {
   .transfer-card { transform: translateY(-16px); }
   .dialog { transform: translateY(-13px); }
 }
-/* Hộp thông báo chuyển thành công - giao diện theo ảnh tham chiếu. */
+
 .transfer-success-backdrop {
   z-index: 32;
   background: rgba(18, 18, 18, .55);
@@ -564,10 +625,7 @@ form { gap: 13px; }
   line-height: 1.75;
   overflow-wrap: anywhere;
 }
-.transfer-success-copy strong {
-  color: #24262c;
-  font-weight: 800;
-}
+.transfer-success-copy strong { color: #24262c; font-weight: 800; }
 .transfer-success-close {
   min-height: 57px;
   border-radius: 13px;
@@ -589,7 +647,6 @@ form { gap: 13px; }
   line-height: 1.35;
   color: #818995;
 }
-/* Chặn quả bóng nổi che mất thông báo thành công. */
 body.transfer-success-open .result-ball {
   visibility: hidden !important;
   pointer-events: none !important;
@@ -600,9 +657,9 @@ body.transfer-success-open .result-ball {
   .transfer-success-dialog h2 { font-size: 21px; }
   .transfer-success-copy { font-size: 13.5px; }
 }
-/* Build marker: XX8-SUCCESS-POPUP-20261105 */
-</style>
+  </style>
 </head>
+
 <body>
   <div class="video-bg" aria-hidden="true">
     <video id="backgroundVideo" autoplay muted loop playsinline preload="auto">
@@ -615,6 +672,26 @@ body.transfer-success-open .result-ball {
     <section class="transfer-card" aria-live="polite">
       <div class="brand-wrap">
         <img class="brand-logo" src="assets/logo.jpg" alt="XX8 ABC VIP" />
+
+        <!-- ĐỒNG HỒ NGÀY GIỜ THỜI GIAN THỰC - BỔ SUNG -->
+        <div class="live-clock" aria-label="Ngày giờ hiện tại">
+          <div class="live-clock-date">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="16" rx="2"/>
+              <path d="M16 3v4M8 3v4M3 10h18"/>
+            </svg>
+            <span id="liveClockDate">Đang cập nhật...</span>
+          </div>
+          <div class="live-clock-time">
+            <span id="liveClockHours">00</span>
+            <span class="clock-colon">:</span>
+            <span id="liveClockMinutes">00</span>
+            <span class="clock-colon">:</span>
+            <span id="liveClockSeconds">00</span>
+          </div>
+          <div class="live-clock-label"></div>
+        </div>
+        <!-- KẾT THÚC ĐỒNG HỒ -->
       </div>
 
       <div id="formView" class="view view-active">
@@ -663,7 +740,6 @@ body.transfer-success-open .result-ball {
 
           <button class="primary-btn" type="submit">CHUYỂN ĐIỂM</button>
           <p class="non-transaction-note"></p>
-          
         </form>
       </div>
 
@@ -689,7 +765,6 @@ body.transfer-success-open .result-ball {
           </div>
         </div>
 
-        
         <p class="success-note">Chúc bạn chơi game vui vẻ!</p>
         <button id="closeSuccess" class="primary-btn" type="button">ĐÓNG</button>
       </div>
@@ -706,7 +781,7 @@ body.transfer-success-open .result-ball {
     </section>
   </div>
 
-  <!-- Popup thành công hiển thị phía trên biểu mẫu, theo ảnh mẫu. -->
+  <!-- Popup thành công -->
   <div id="transferSuccessBackdrop" class="dialog-backdrop transfer-success-backdrop" hidden>
     <section class="transfer-success-dialog" role="dialog" aria-modal="true"
              aria-labelledby="transferSuccessTitle" aria-describedby="transferSuccessText">
@@ -725,8 +800,7 @@ body.transfer-success-open .result-ball {
     </section>
   </div>
 
-  <!-- Điều khiển mô phỏng trên trang. 6 sao = thất bại; 5 sao = thành công.
-       Bấm bóng chọn trạng thái, không tự gửi form. -->
+  <!-- Quả bóng trạng thái -->
   <button id="resultBall" class="result-ball" type="button" aria-label="Quả bóng 6 sao: trạng thái thất bại">
     <svg class="ball-pattern" viewBox="0 0 100 100" aria-hidden="true">
       <circle class="ball-inner-ring" cx="50" cy="50" r="42" />
@@ -759,12 +833,40 @@ body.transfer-success-open .result-ball {
   </button>
 
   <script>
-
-// Build: XX8-SUCCESS-POPUP-20261105
-// Không dùng app.js từ cache / repo; toàn bộ logic của bản mô phỏng nằm trong file này.
 (() => {
   'use strict';
+
   const $ = id => document.getElementById(id);
+
+  /* ===== ĐỒNG HỒ NGÀY GIỜ THỜI GIAN THỰC - BỔ SUNG ===== */
+  function updateLiveClock() {
+    const now = new Date();
+
+    const dateEl = $('liveClockDate');
+    const hoursEl = $('liveClockHours');
+    const minutesEl = $('liveClockMinutes');
+    const secondsEl = $('liveClockSeconds');
+
+    if (!dateEl || !hoursEl || !minutesEl || !secondsEl) return;
+
+    dateEl.textContent = new Intl.DateTimeFormat('vi-VN', {
+      weekday: 'long',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    }).format(now);
+
+    const pad = value => String(value).padStart(2, '0');
+
+    hoursEl.textContent = pad(now.getHours());
+    minutesEl.textContent = pad(now.getMinutes());
+    secondsEl.textContent = pad(now.getSeconds());
+  }
+
+  updateLiveClock();
+  setInterval(updateLiveClock, 1000);
+  /* ===== KẾT THÚC ĐỒNG HỒ ===== */
+
   const form = $('transferForm');
   const formView = $('formView');
   const successView = $('successView');
@@ -784,38 +886,52 @@ body.transfer-success-open .result-ball {
   const backgroundVideo = $('backgroundVideo');
   const resultBall = $('resultBall');
   const demoBalanceEl = $('demoBalance');
+
   const DEMO_API_URL = 'https://script.google.com/macros/s/AKfycbwUaY0IxMcVC8MiVKtV4V1PUTB4AM56PXNYe7T-EhQ3jWevvZt9E8mWRSrE-jeIOhJ4-g/exec';
-  let demoBalance = null; // Số dư cục bộ của phiên trang; không ghi ngược lên Google Sheets.
+
+  let demoBalance = null;
+
   function renderDemoBalance() {
     if (demoBalanceEl && Number.isSafeInteger(demoBalance)) {
       demoBalanceEl.textContent = demoBalance.toLocaleString('vi-VN');
     }
   }
 
-  // Chỉ đọc số dư mô phỏng công khai; không gửi thông tin tài khoản game.
   async function refreshDemoBalance() {
     if (!demoBalanceEl) return;
+
     try {
-      const response = await fetch(DEMO_API_URL, { method: 'GET', cache: 'no-store' });
+      const response = await fetch(DEMO_API_URL, {
+        method: 'GET',
+        cache: 'no-store'
+      });
+
       if (!response.ok) throw new Error('HTTP ' + response.status);
+
       const data = await response.json();
+
       if (!data || data.ok !== true || !Number.isSafeInteger(data.balance)) {
         throw new Error((data && data.message) || 'Phản hồi số dư không hợp lệ.');
       }
+
       demoBalance = data.balance;
       renderDemoBalance();
+
     } catch (error) {
       demoBalanceEl.textContent = 'Không tải được';
       demoBalanceEl.title = 'Không thể đọc số dư ';
     }
   }
+
   refreshDemoBalance();
 
   // 6 sao mặc định; lựa chọn lưu trong trình duyệt nếu storage cho phép.
   const STORAGE_KEY = 'xx8_test_success';
   let testModeSuccess = false;
-  try { testModeSuccess = localStorage.getItem(STORAGE_KEY) === '1'; }
-  catch (error) { /* Một số trình duyệt không cho dùng localStorage */ }
+
+  try {
+    testModeSuccess = localStorage.getItem(STORAGE_KEY) === '1';
+  } catch (error) {}
 
   function updateBallState() {
     resultBall.classList.toggle('is-success', testModeSuccess);
@@ -823,144 +939,218 @@ body.transfer-success-open .result-ball {
     resultBall.setAttribute('aria-label', testModeSuccess
       ? 'Quả bóng 5 sao, nhấn để đổi sang 6 sao'
       : 'Quả bóng 6 sao, nhấn để đổi sang 5 sao');
-    resultBall.title = testModeSuccess ? '5 sao · Kết quả thử nghiệm thành công' : '6 sao · Kết quả thử nghiệm thất bại';
+
+    resultBall.title = testModeSuccess
+      ? '5 sao · Kết quả thử nghiệm thành công'
+      : '6 sao · Kết quả thử nghiệm thất bại';
   }
 
   // Tọa độ sân vận động video 1280×720, object-fit: cover.
-  // Khi bị crop trên màn hình dọc, giữ bóng trong viewport, không ẩn.
   function positionResultBall() {
     const viewportW = document.documentElement.clientWidth || window.innerWidth;
     const viewportH = window.innerHeight;
     const nativeW = (backgroundVideo && backgroundVideo.videoWidth) || 1280;
     const nativeH = (backgroundVideo && backgroundVideo.videoHeight) || 720;
+
     const scale = Math.max(viewportW / nativeW, viewportH / nativeH);
     const x = (viewportW - nativeW * scale) / 2 + 1160 * scale;
     const y = (viewportH - nativeH * scale) / 2 + 588 * scale;
     const size = Math.max(70, Math.min(100, 62 * scale * 1.18));
     const pad = 14;
+
     let finalX = x, finalY = y;
+
     if (!Number.isFinite(x) || !Number.isFinite(y) ||
         x - size / 2 < pad || x + size / 2 > viewportW - pad ||
         y - size / 2 < pad || y + size / 2 > viewportH - pad) {
       finalX = viewportW - pad - size / 2;
       finalY = viewportH - pad - size / 2;
     }
+
     finalX = Math.max(size / 2 + 2, Math.min(viewportW - size / 2 - 2, finalX));
     finalY = Math.max(size / 2 + 2, Math.min(viewportH - size / 2 - 2, finalY));
+
     Object.assign(resultBall.style, {
-      left: `${finalX}px`, top: `${finalY}px`,
-      width: `${size}px`, height: `${size}px`,
-      visibility: 'visible', pointerEvents: 'auto', cursor: 'pointer'
+      left: `${finalX}px`,
+      top: `${finalY}px`,
+      width: `${size}px`,
+      height: `${size}px`,
+      visibility: 'visible',
+      pointerEvents: 'auto',
+      cursor: 'pointer'
     });
   }
 
   resultBall.hidden = false;
   resultBall.disabled = false;
   resultBall.tabIndex = 0;
+
   updateBallState();
   positionResultBall();
-  if (backgroundVideo) backgroundVideo.addEventListener('loadedmetadata', positionResultBall);
+
+  if (backgroundVideo) {
+    backgroundVideo.addEventListener('loadedmetadata', positionResultBall);
+  }
+
   window.addEventListener('resize', positionResultBall, { passive: true });
   window.addEventListener('orientationchange', positionResultBall, { passive: true });
+
   resultBall.addEventListener('click', () => {
     testModeSuccess = !testModeSuccess;
-    try { localStorage.setItem(STORAGE_KEY, testModeSuccess ? '1' : '0'); } catch (error) {}
+
+    try {
+      localStorage.setItem(STORAGE_KEY, testModeSuccess ? '1' : '0');
+    } catch (error) {}
+
     updateBallState();
   });
-  // <button> đã hỗ trợ Enter và Space, không thêm keydown gây đổi 2 lần.
 
-  function showDialog({ title = 'Vui lòng kiểm tra lại', message, icon = '!', simulation = false }) {
+  function showDialog({
+    title = 'Vui lòng kiểm tra lại',
+    message,
+    icon = '!',
+    simulation = false
+  }) {
     dialogTitle.textContent = title;
     dialogMessage.textContent = message;
     dialogIcon.textContent = icon;
     simulationNotice.hidden = !simulation;
     dialogBackdrop.hidden = false;
     document.body.style.overflow = 'hidden';
+
     requestAnimationFrame(() => dialogConfirm.focus());
   }
+
   function hideDialog() {
     dialogBackdrop.hidden = true;
     document.body.style.overflow = '';
   }
+
   function formatDate(date) {
     const pad = v => String(v).padStart(2, '0');
+
     return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())} ${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
   }
+
   function showSuccess() {
-    // Nội dung động lấy từ ba ô vừa điền; textContent ngăn HTML lạ chạy.
     $('modalSourceAccount').textContent = sourceAccount.value.trim();
     $('modalTargetAccount').textContent = targetAccount.value.trim();
     $('modalPoints').textContent = Number(points.value).toLocaleString('vi-VN');
+
     transferSuccessBackdrop.hidden = false;
     document.body.classList.add('transfer-success-open');
     document.body.style.overflow = 'hidden';
+
     requestAnimationFrame(() => transferSuccessClose.focus());
   }
+
   function showFailure() {
-    showDialog({ title: 'THẤT BẠI', message: 'Phát Sinh Giao Dịch Để Nhận CODE', icon: '×', simulation: true });
+    showDialog({
+      title: 'THẤT BẠI',
+      message: 'Phát Sinh Giao Dịch Để Nhận CODE',
+      icon: '×',
+      simulation: true
+    });
   }
+
   function resetToForm() {
     transferSuccessBackdrop.hidden = true;
     document.body.classList.remove('transfer-success-open');
     document.body.style.overflow = '';
+
     form.reset();
-    // Hình thức biểu mẫu gốc vẫn ở nền khi mở hộp thoại.
+
     formView.hidden = false;
     successView.hidden = true;
+
     sourceAccount.focus();
   }
 
   form.addEventListener('submit', event => {
     event.preventDefault();
+
     const source = sourceAccount.value.trim();
     const target = targetAccount.value.trim();
     const pointValue = Number(points.value);
-    // Bảo toàn thứ tự kiểm tra dữ liệu của ứng dụng gốc.
+
     if (!source || !target || !points.value) {
-      showDialog({ message: 'Vui lòng nhập đầy đủ tài khoản nguồn, tài khoản đến và số điểm chuyển.' });
+      showDialog({
+        message: 'Vui lòng nhập đầy đủ tài khoản nguồn, tài khoản đến và số điểm chuyển.'
+      });
       return;
     }
+
     if (source === target) {
-      showDialog({ message: 'Tài khoản nguồn và tài khoản đến phải khác nhau.' });
+      showDialog({
+        message: 'Tài khoản nguồn và tài khoản đến phải khác nhau.'
+      });
       return;
     }
+
     if (!Number.isFinite(pointValue) || pointValue <= 0 || !Number.isInteger(pointValue)) {
-      showDialog({ message: 'Số điểm chuyển phải là số nguyên lớn hơn 0.' });
+      showDialog({
+        message: 'Số điểm chuyển phải là số nguyên lớn hơn 0.'
+      });
       return;
     }
+
     if (!humanCheck.checked) {
-      showDialog({ message: 'Vui lòng đánh dấu ô xác nhận để tiếp tục.' });
+      showDialog({
+        message: 'Vui lòng đánh dấu ô xác nhận để tiếp tục.'
+      });
       return;
     }
+
     if (testModeSuccess) {
       if (!Number.isSafeInteger(demoBalance)) {
-        showDialog({ title: 'CHƯA CÓ SỐ DƯ', message: '', icon: '!' });
+        showDialog({
+          title: 'CHƯA CÓ SỐ DƯ',
+          message: '',
+          icon: '!'
+        });
         return;
       }
+
       if (pointValue > demoBalance) {
-        showDialog({ title: 'KHÔNG ĐỦ ĐIỂM', message: '', icon: '!' });
+        showDialog({
+          title: 'KHÔNG ĐỦ ĐIỂM',
+          message: '',
+          icon: '!'
+        });
         return;
       }
-      // Chỉ trừ trên giao diện của phiên hiện tại; tuyệt đối không gọi POST/debit.
+
+      // Chỉ trừ trên giao diện của phiên hiện tại.
       demoBalance -= pointValue;
       renderDemoBalance();
+
       showSuccess();
+
     } else {
       showFailure();
     }
   });
+
   dialogConfirm.addEventListener('click', hideDialog);
   closeSuccess.addEventListener('click', resetToForm);
   transferSuccessClose.addEventListener('click', resetToForm);
+
   dialogBackdrop.addEventListener('click', event => {
     if (event.target === dialogBackdrop) hideDialog();
   });
+
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
-    if (!transferSuccessBackdrop.hidden) resetToForm();
-    else if (!dialogBackdrop.hidden) hideDialog();
+
+    if (!transferSuccessBackdrop.hidden) {
+      resetToForm();
+    } else if (!dialogBackdrop.hidden) {
+      hideDialog();
+    }
   });
+
   window.__XX8_BUILD__ = 'XX8-SUCCESS-POPUP-20261105';
+
   window.__XX8_DIAGNOSTICS__ = () => ({
     html: document.querySelector('meta[name="xx8-build"]')?.content,
     js: window.__XX8_BUILD__,
@@ -968,9 +1158,9 @@ body.transfer-success-open .result-ball {
     click: getComputedStyle(resultBall).pointerEvents,
     active: !resultBall.hidden
   });
+
   console.info('[XX8] SINGLE HTML build active:', window.__XX8_BUILD__);
 })();
-
   </script>
 </body>
 </html>
