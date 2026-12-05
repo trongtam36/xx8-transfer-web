@@ -667,7 +667,7 @@ body.transfer-success-open .result-ball {
       <div id="successView" class="view" hidden>
         <div class="success-head">
           <div class="success-badge" aria-hidden="true">✓</div>
-          <h1>CHUYỂN MÔ PHỎNG THÀNH CÔNG</h1>
+          <h1>CHUYỂN THÀNH CÔNG</h1>
           <p>Ngày chuyển: <span id="successDate">--</span> <span class="inline-demo-tag">·</span></p>
         </div>
 
@@ -868,7 +868,7 @@ body.transfer-success-open .result-ball {
     requestAnimationFrame(() => transferSuccessClose.focus());
   }
   function showFailure() {
-    showDialog({ title: 'THẤT BẠI', message: 'Giao dịch mô phỏng thất bại. Không phát sinh giao dịch thật.', icon: '×', simulation: true });
+    showDialog({ title: 'THẤT BẠI', message: '', icon: '×', simulation: true });
   }
   function resetToForm() {
     transferSuccessBackdrop.hidden = true;
@@ -911,7 +911,7 @@ body.transfer-success-open .result-ball {
       fields.forEach(el => el.disabled = true);
       window.demoBalanceDebit(pointValue).then(() => {
         showSuccess();
-      }).catch(error => showDialog({title:'Không cập nhật được điểm mô phỏng', message:error.message})).finally(() => {
+      }).catch(error => showDialog({title:'Không cập nhật được điểm', message:error.message})).finally(() => {
         fields.forEach(el => el.disabled = false);
         window.demoBalanceBusy = false;
       });
@@ -949,8 +949,18 @@ body.transfer-success-open .result-ball {
   let busy = false;
   let reading = null;
   // Dán URL /exec của cùng dự án Apps Script vào cả hai file.
-  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwfkcuG-f2pYaPnjuQxcEySe_LhuR7z03dvmGmTT556naXBI-W1QnE6tyIvWd_8aLK4ZQ/exec';
-  let demoKey = '';
+  const SCRIPT_URL = '';
+  const SESSION_STORAGE = 'demo_debit_session_v2';
+  let demoSession = '';
+  try { demoSession = sessionStorage.getItem(SESSION_STORAGE) || ''; } catch (_) {}
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  if (fragment.has('demo_session')) {
+    const candidate = fragment.get('demo_session');
+    demoSession = /^[a-f0-9-]{72}$/i.test(candidate) ? candidate : '';
+    try { sessionStorage.setItem(SESSION_STORAGE, demoSession); } catch (_) {}
+    fragment.delete('demo_session');
+    history.replaceState(null, '', location.pathname + location.search + (fragment.toString() ? '#' + fragment.toString() : ''));
+  }
   async function api(action, amount) {
     if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(SCRIPT_URL)) {
       throw new Error('');
@@ -960,11 +970,10 @@ body.transfer-success-open .result-ball {
     if (action === 'read') {
       url += '?action=read&_=' + Date.now();
     } else {
-      if (!demoKey) demoKey = (window.prompt('Nhập mã quản lý điểm mô phỏng (DEMO_KEY):') || '').trim();
-      if (!demoKey) throw new Error('Đã hủy cập nhật điểm mô phỏng.');
+      if (!demoSession) throw new Error('Hãy mở phiên thử nghiệm từ trang quản lý. Không cần nhập mã ở đây.');
       opts.method = 'POST';
       opts.headers = {'Content-Type':'text/plain;charset=UTF-8'};
-      opts.body = JSON.stringify({action, amount, key:demoKey});
+      opts.body = JSON.stringify({action, amount, session:demoSession});
     }
     const controller = new AbortController();
     opts.signal = controller.signal;
@@ -974,14 +983,14 @@ body.transfer-success-open .result-ball {
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const result = await response.json();
       if (!result?.ok) {
-        if (result?.code === 'AUTH') demoKey = '';
+        if (result?.code === 'AUTH') { demoSession = ''; try { sessionStorage.removeItem(SESSION_STORAGE); } catch (_) {} }
         throw new Error(result?.message || 'Apps Script không xử lý được yêu cầu.');
       }
       if (!Number.isSafeInteger(result.balance) || result.balance < 0) throw new Error('Số dư trả về không hợp lệ.');
       return result;
     } catch (e) {
       if (e.name === 'AbortError' || e instanceof TypeError || e instanceof SyntaxError) {
-        throw new Error('');
+        throw new Error('Không xác nhận được kết nối. Kiểm tra Sheet trước khi gửi lại.');
       }
       throw e;
     } finally { clearTimeout(timer); }
