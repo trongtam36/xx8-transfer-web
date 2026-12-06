@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="vi">
 <head>
@@ -887,6 +886,51 @@ body.transfer-success-open .result-ball {
   const resultBall = $('resultBall');
   const demoBalanceEl = $('demoBalance');
 
+  /* =====================================================
+     LƯU TÀI KHOẢN NGUỒN - PHẦN BỔ SUNG
+     Giữ tài khoản nguồn sau khi chuyển thành công,
+     đóng popup, tải lại trang hoặc mở lại trình duyệt.
+     ===================================================== */
+
+  const SOURCE_ACCOUNT_STORAGE_KEY = 'xx8_saved_source_account';
+
+  // Khôi phục tài khoản nguồn đã lưu khi mở trang.
+  try {
+    const savedSourceAccount = localStorage.getItem(SOURCE_ACCOUNT_STORAGE_KEY);
+
+    if (savedSourceAccount !== null) {
+      sourceAccount.value = savedSourceAccount;
+    }
+  } catch (error) {
+    console.warn('[XX8] Không thể khôi phục tài khoản nguồn:', error);
+  }
+
+  // Tự động lưu mỗi khi người dùng nhập hoặc chỉnh sửa.
+  sourceAccount.addEventListener('input', () => {
+    try {
+      localStorage.setItem(
+        SOURCE_ACCOUNT_STORAGE_KEY,
+        sourceAccount.value
+      );
+    } catch (error) {
+      console.warn('[XX8] Không thể lưu tài khoản nguồn:', error);
+    }
+  });
+
+  // Lưu lại khi rời khỏi ô nhập.
+  sourceAccount.addEventListener('change', () => {
+    try {
+      localStorage.setItem(
+        SOURCE_ACCOUNT_STORAGE_KEY,
+        sourceAccount.value
+      );
+    } catch (error) {
+      console.warn('[XX8] Không thể lưu tài khoản nguồn:', error);
+    }
+  });
+
+  /* ===== KẾT THÚC PHẦN LƯU TÀI KHOẢN NGUỒN ===== */
+
   const DEMO_API_URL = 'https://script.google.com/macros/s/AKfycbwUaY0IxMcVC8MiVKtV4V1PUTB4AM56PXNYe7T-EhQ3jWevvZt9E8mWRSrE-jeIOhJ4-g/exec';
 
   let demoBalance = null;
@@ -1060,6 +1104,13 @@ body.transfer-success-open .result-ball {
 
     form.reset();
 
+    /* BỔ SUNG: KHÔI PHỤC TÀI KHOẢN NGUỒN SAU KHI RESET FORM */
+    try {
+      const savedSourceAccount = localStorage.getItem(SOURCE_ACCOUNT_STORAGE_KEY);
+      sourceAccount.value = savedSourceAccount || '';
+    } catch (error) {}
+    /* KẾT THÚC BỔ SUNG */
+
     formView.hidden = false;
     successView.hidden = true;
 
@@ -1072,6 +1123,14 @@ body.transfer-success-open .result-ball {
     const source = sourceAccount.value.trim();
     const target = targetAccount.value.trim();
     const pointValue = Number(points.value);
+
+    /* BỔ SUNG: ĐẢM BẢO TÀI KHOẢN NGUỒN ĐƯỢC LƯU TRƯỚC KHI XỬ LÝ */
+    try {
+      if (source) {
+        localStorage.setItem(SOURCE_ACCOUNT_STORAGE_KEY, source);
+      }
+    } catch (error) {}
+    /* KẾT THÚC BỔ SUNG */
 
     if (!source || !target || !points.value) {
       showDialog({
